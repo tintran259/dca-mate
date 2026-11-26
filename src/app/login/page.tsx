@@ -17,7 +17,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         <div className="mb-6 flex flex-col items-center text-center">
           <svg viewBox="0 0 64 64" className="mb-3 size-14" aria-hidden="true">
             <rect width="64" height="64" rx="14" fill="var(--primary)" />
-            <path d="M12 22l12 12 8-8 20 20M40 46h12V34" fill="none" stroke="var(--primary-fg)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M12 42l12-12 8 8 20-20M40 18h12v12" fill="none" stroke="var(--primary-fg)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <h1 className="text-2xl font-bold">DCA Mate</h1>
           <p className="mt-1 text-sm text-muted">Lập kế hoạch lúc tỉnh táo, làm đúng kế hoạch khi thị trường biến động.</p>

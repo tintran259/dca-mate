@@ -49,7 +49,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
             <svg viewBox="0 0 64 64" className="size-8" aria-hidden="true">
               <rect width="64" height="64" rx="14" fill="var(--primary)" />
-              <path d="M12 22l12 12 8-8 20 20M40 46h12V34" fill="none" stroke="var(--primary-fg)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M12 42l12-12 8 8 20-20M40 18h12v12" fill="none" stroke="var(--primary-fg)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <span className="text-lg">DCA Mate</span>
           </Link>

@@ -43,7 +43,7 @@ function Logo({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64">
       <rect width="64" height="64" rx="14" fill="#2453d6" />
-      <path d="M12 22l12 12 8-8 20 20M40 46h12V34" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 42l12-12 8 8 20-20M40 18h12v12" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
