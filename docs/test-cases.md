@@ -76,6 +76,7 @@ Kế hoạch: 3 nấc DCA −10% (mua 1.000 / 1.000 / 1.500 cp), mẫu chốt l�
 | TC34 | Độ rộng trang | Màn 1440px, mở `/`, `/alerts`, `/settings`, `/positions/new` | Cả 4 trang rộng bằng nhau |
 | TC39 | Bỏ qua nấc DCA đang chạm | VNM 21.000 × 1.000, 3 nấc −10%; giá tay 18.900; bấm "Bỏ qua nấc này" ở nấc 1; giá tay 18.900 rồi 17.000 | Nấc 1 "giữ mốc 18.900"; nấc 2 vẫn ≤ 17.000 "so với mốc bỏ qua nấc 1"; ở 18.900 "Chưa chạm nấc nào"; ở 17.000 có 1 cảnh báo |
 | TC40 | Tổng quan tự cập nhật giá | Tab A mở `/` và để yên; tab B nhập giá tay CTG 31.500; quay lại tab A (không tải lại trang) | Thẻ CTG ở tab A tự hiện 31.500 trong vòng vài giây |
+| TC41 | Trạng thái cron trong Cài đặt | Gọi route cron sai secret, mở Cài đặt; rồi gọi đúng secret, mở lại | Sai secret: khung trạng thái cron **cảnh báo "bị từ chối"**; đúng secret: hết cảnh báo, hiện **"Lần cuối …"** và kết quả; JSON trả về có `vnTime` |
 
 ## Unit test bổ sung (`fees.test.ts`)
 

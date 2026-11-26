@@ -715,6 +715,23 @@ try {
       { timeout: 10_000 },
     );
   });
+
+  await tc("TC41", "Cài đặt cho biết cron có đang gọi không (sai secret thì cảnh báo)", async () => {
+    const health = page.getByTestId("cron-health");
+    // Gọi sai secret (giống quên header Authorization trên cron-job.org): Cài đặt phải cảnh báo
+    const bad = await fetch(`${BASE}/api/cron/check-prices`, { headers: { Authorization: "Bearer sai" } });
+    expect(bad.status, 401, "sai secret");
+    await page.goto(BASE + "/settings");
+    expect(await health.getAttribute("data-tone"), "warn", "cảnh báo khi cron bị từ chối");
+    expectIncludes(await health.innerText(), "bị từ chối", "nói rõ lý do");
+    // Gọi đúng secret: hết cảnh báo, hiện lần chạy cuối và kết quả
+    const ok = await fetch(`${BASE}/api/cron/check-prices?force=1`, { headers: { Authorization: `Bearer ${CRON_SECRET}` } });
+    expect(ok.status, 200, "đúng secret");
+    if (!(await ok.json()).vnTime) throw new Error("thiếu vnTime trong kết quả cron");
+    await page.goto(BASE + "/settings");
+    if ((await health.getAttribute("data-tone")) === "warn") throw new Error("vẫn cảnh báo sau khi cron chạy đúng: " + (await health.innerText()));
+    expectIncludes(await health.innerText(), "Lần cuối", "hiện lần chạy cuối");
+  });
 } finally {
   await browser.close();
   cleanup();

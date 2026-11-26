@@ -102,6 +102,11 @@ export const appSettings = pgTable("app_settings", {
   // Tỷ lệ phí của công ty chứng khoán, VD 0.0015 = 0,15%. null = dùng mặc định
   buyFeeRate: doublePrecision("buy_fee_rate"),
   sellFeeRate: doublePrecision("sell_fee_rate"),
+  // Lần cuối cron-job.org gọi route kiểm tra giá (đúng CRON_SECRET) và kết quả, để xem cron có đang chạy không
+  cronLastAt: timestamp("cron_last_at", { withTimezone: true }),
+  cronLastResult: text("cron_last_result"),
+  // Lần cuối có request vào route cron nhưng sai/thiếu CRON_SECRET (thường do quên header Authorization)
+  cronRejectedAt: timestamp("cron_rejected_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

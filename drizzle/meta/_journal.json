@@ -43,6 +43,13 @@
       "when": 1792934730944,
       "tag": "0005_fee_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795674633223,
+      "tag": "0006_cron_heartbeat",
+      "breakpoints": true
     }
   ]
 }

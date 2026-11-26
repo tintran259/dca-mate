@@ -19,7 +19,7 @@ Trợ lý cho **một nhà đầu tư cá nhân** mua cổ phiếu Việt Nam th
 | Web + API | Next.js 16 (App Router, Cache Components), TypeScript, Tailwind v4 | Deploy Vercel gói Hobby (miễn phí), region `sin1` |
 | Database | Neon Postgres + Drizzle ORM | Chạy local không cần Neon: tự dùng PGlite (Postgres nhúng) lưu ở `.data/` |
 | Giá cổ phiếu | API công khai VPS → SSI → DNSE | Nguồn này lỗi thì tự thử nguồn khác; có thể nhập giá tay |
-| Kiểm tra giá định kỳ | Production: cron-job.org gọi `/api/cron/check-prices` mỗi 5 phút. Local (`next dev`): `src/instrumentation.ts` tự gọi route này mỗi 5 phút (tắt bằng `LOCAL_CRON=0`) | Ngoài phiên (ngoài T2–T6 9h–11h30, 13h–15h giờ VN) route tự bỏ qua |
+| Kiểm tra giá định kỳ | Production: cron-job.org gọi `/api/cron/check-prices` mỗi 5 phút. Local (`next dev`): `src/instrumentation.ts` tự gọi route này mỗi 5 phút (tắt bằng `LOCAL_CRON=0`) | Ngoài phiên (ngoài T2–T6 9h–11h30, 13h–15h giờ VN) route tự bỏ qua. Mỗi lần gọi được ghi vào `app_settings` (`cron_last_at`, `cron_last_result`, `cron_rejected_at` khi sai secret); Cài đặt cảnh báo nếu chưa từng gọi, bị từ chối, hoặc trong phiên mà quá 15 phút không gọi |
 | Thông báo | Telegram Bot | |
 | Đăng nhập | 1 mật khẩu trong `APP_PASSWORD`, cookie ký HMAC giữ 30 ngày | Không đặt `APP_PASSWORD` thì bỏ qua đăng nhập (kể cả khi deploy) |
 | Font, UI | IBM Plex Sans (có dấu tiếng Việt), icon SVG tự vẽ | Thiết kế mobile-first, có dark mode |
