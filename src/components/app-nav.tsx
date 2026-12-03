@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { BellIcon, HomeIcon, MenuIcon, PlusIcon, SettingsIcon, XIcon } from "./icons";
+import { BellIcon, ChartIcon, HomeIcon, MenuIcon, PlusIcon, SettingsIcon, XIcon } from "./icons";
 import { cn } from "./ui";
 
 const ITEMS = [
   { href: "/", label: "Tổng quan", icon: HomeIcon },
+  { href: "/stats", label: "Thống kê", icon: ChartIcon },
   { href: "/alerts", label: "Cảnh báo", icon: BellIcon, badge: true },
   { href: "/positions/new", label: "Thêm mã", icon: PlusIcon, primary: true },
   { href: "/settings", label: "Cài đặt", icon: SettingsIcon },

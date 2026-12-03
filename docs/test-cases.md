@@ -2,7 +2,7 @@
 
 Hai lớp test:
 
-- **Unit test** (`npm test`, 124 test): giá vốn, chuỗi DCA, chuỗi chốt lời, bước giá, lô 100 (`calc.test.ts`); kiểm tra ô nhập (`validate.test.ts`); phí, thuế, lãi/lỗ sau phí và giờ trong phiên (`fees.test.ts`); dữ liệu biểu đồ tổng quan (`portfolio.test.ts`); luồng thông báo Telegram (`notify.test.ts`); chép dữ liệu sang database mới (`src/db/copy.test.ts`: đủ mọi bảng, giữ id, đặt lại bộ đếm id, dừng khi đích đã có dữ liệu, không sửa nguồn); lãi theo kế hoạch chốt lời (`plan-summary.test.ts`: 3 nấc +10/+20/+30% bán 30/50/100% của HPG 21.000 × 1.000 lời ≈ 8.639.138đ, bán hết; kế hoạch bán 30% thì còn giữ 700 cp; nấc đã làm/bỏ qua không tính).
+- **Unit test** (`npm test`, 130 test): giá vốn, chuỗi DCA, chuỗi chốt lời, bước giá, lô 100 (`calc.test.ts`); kiểm tra ô nhập (`validate.test.ts`); phí, thuế, lãi/lỗ sau phí và giờ trong phiên (`fees.test.ts`); dữ liệu biểu đồ tổng quan (`portfolio.test.ts`); thống kê lời cao nhất, lỗ sâu nhất theo phiên, tháng, năm (`pnl-stats.test.ts`); luồng thông báo Telegram (`notify.test.ts`); chép dữ liệu sang database mới (`src/db/copy.test.ts`: đủ mọi bảng, giữ id, đặt lại bộ đếm id, dừng khi đích đã có dữ liệu, không sửa nguồn); lãi theo kế hoạch chốt lời (`plan-summary.test.ts`: 3 nấc +10/+20/+30% bán 30/50/100% của HPG 21.000 × 1.000 lời ≈ 8.639.138đ, bán hết; kế hoạch bán 30% thì còn giữ 700 cp; nấc đã làm/bỏ qua không tính).
 - **E2E** (`npm run test:e2e`, 36 case): chạy app thật trên trình duyệt Chrome với database tạm, đi qua các luồng dưới đây. Không đụng tới dữ liệu trong `.data/`. Build vào `.next-e2e` (tsconfig riêng `tsconfig.e2e.json`) nên chạy được trong lúc `npm run dev` đang mở mà không làm hỏng cache của dev server. Thêm `-- --no-build` để chạy lại test mà không build. Giá thị trường dùng giá giả lập `MOCK_PRICES="HPG:21000,CTG:30950"` (FPT cố ý không có giá) để kết quả không đổi theo thị trường.
 
 Số liệu chung cho các case E2E: mã **HPG (HOSE)**, mua đầu **21.000 × 1.000 cp**, phí tự tính 0,15% (31.500đ), nên giá vốn TB là 21.031,5.
@@ -77,6 +77,7 @@ Kế hoạch: 3 nấc DCA −10% (mua 1.000 / 1.000 / 1.500 cp), mẫu chốt l�
 | TC39 | Bỏ qua nấc DCA đang chạm | VNM 21.000 × 1.000, 3 nấc −10%; giá tay 18.900; bấm "Bỏ qua nấc này" ở nấc 1; giá tay 18.900 rồi 17.000 | Nấc 1 "giữ mốc 18.900"; nấc 2 vẫn ≤ 17.000 "so với mốc bỏ qua nấc 1"; ở 18.900 "Chưa chạm nấc nào"; ở 17.000 có 1 cảnh báo |
 | TC40 | Tổng quan tự cập nhật giá | Tab A mở `/` và để yên; tab B nhập giá tay CTG 31.500; quay lại tab A (không tải lại trang) | Thẻ CTG ở tab A tự hiện 31.500 trong vòng vài giây |
 | TC41 | Trạng thái cron trong Cài đặt | Gọi route cron sai secret, mở Cài đặt; rồi gọi đúng secret, mở lại | Sai secret: khung trạng thái cron **cảnh báo "bị từ chối"**; đúng secret: hết cảnh báo, hiện **"Lần cuối …"** và kết quả; JSON trả về có `vnTime` |
+| TC42 | Trang Thống kê | Bấm menu Thống kê; bấm dòng tháng này trong bảng; lọc CTG; chuyển sang Năm | Mặc định xem **từng tháng** năm nay (bảng gọn trên điện thoại: % và ngày xuống dòng, lọc mã cuộn ngang), có ô tóm tắt; bấm tháng mở **từng phiên** (có phiên hôm nay); lọc CTG thì mô tả ghi "của CTG"; xem theo năm có dòng **Năm nay** |
 
 ## Unit test bổ sung (`fees.test.ts`)
 

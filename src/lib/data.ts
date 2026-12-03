@@ -39,7 +39,8 @@ import {
   type PortfolioPoint,
   type PricePoint,
 } from "./portfolio";
-import { fetchDailyCloses, fetchIntraday } from "./prices";
+import { buildSymbolDays, type SymbolDay } from "./pnl-stats";
+import { fetchDailyCloses, fetchDailyOhlc, fetchIntraday } from "./prices";
 
 export type LevelView = PlanLevel & {
   trigger: number | null;
@@ -290,4 +291,43 @@ export async function getPortfolioHistory(): Promise<PortfolioHistory> {
     intraday: { ...session, refPrices },
     symbols,
   };
+}
+
+export type PnlStatsData = {
+  rows: SymbolDay[];
+  /** Mã đã từng nắm giữ, theo thứ tự tạo vị thế */
+  symbols: string[];
+  /** Mã không lấy được nến ngày (chỉ còn điểm hôm nay theo giá hiện tại) */
+  missing: string[];
+};
+
+/** Lãi/lỗ cao nhất, thấp nhất từng phiên của mọi mã (cả mã đã đóng) cho trang Thống kê */
+export async function getPnlStats(): Promise<PnlStatsData> {
+  const { rows, txs } = await loadPortfolio();
+  const list = [...rows]
+    .sort((a, b) => a.id - b.id)
+    .map((p) => ({
+      symbol: p.symbol,
+      lastPrice: p.status === "open" ? p.lastPrice : null,
+      txs: txs.filter((t) => t.positionId === p.id),
+    }))
+    .filter((p) => p.txs.length > 0);
+  const symbols = [...new Set(list.map((p) => p.symbol))];
+  const missing: string[] = [];
+  const ohlc = new Map(
+    await Promise.all(
+      symbols.map(async (sym) => {
+        const from = list
+          .filter((p) => p.symbol === sym)
+          .flatMap((p) => p.txs.map((t) => t.tradeDate))
+          .sort()[0];
+        const data = await fetchDailyOhlc(sym, from).catch(() => {
+          missing.push(sym);
+          return [];
+        });
+        return [sym, data] as const;
+      }),
+    ),
+  );
+  return { rows: buildSymbolDays(list, ohlc, todayVN()), symbols, missing };
 }

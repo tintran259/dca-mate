@@ -442,7 +442,7 @@ try {
 
   await tc("TC24", "Responsive 375px không tràn ngang", async () => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const path of ["/", positionPath, "/alerts", "/settings", "/positions/new"]) {
+    for (const path of ["/", positionPath, "/stats", "/alerts", "/settings", "/positions/new"]) {
       await page.goto(BASE + path);
       await page.waitForLoadState("networkidle");
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -731,6 +731,27 @@ try {
     await page.goto(BASE + "/settings");
     if ((await health.getAttribute("data-tone")) === "warn") throw new Error("vẫn cảnh báo sau khi cron chạy đúng: " + (await health.innerText()));
     expectIncludes(await health.innerText(), "Lần cuối", "hiện lần chạy cuối");
+  });
+
+  await tc("TC42", "Thống kê: lời cao nhất, lỗ sâu nhất theo ngày/tháng/năm, lọc từng mã", async () => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(BASE + "/");
+    await page.getByRole("link", { name: "Thống kê" }).first().click();
+    const table = page.getByTestId("stats-table");
+    await table.waitFor();
+    // Mặc định xem từng tháng của năm nay; giá giả lập không có nến ngày nên chỉ có phiên hôm nay
+    const now = new Date(Date.now() + 7 * 3600_000);
+    const [yyyy, mm, dd] = [now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate()];
+    await table.getByRole("button", { name: `Tháng ${mm}/${yyyy}` }).waitFor();
+    expectIncludes(await page.getByTestId("stats-summary").innerText(), "Lời cao nhất", "có ô tóm tắt");
+    // Bấm tháng trong bảng: mở từng phiên của tháng đó
+    await table.getByRole("button", { name: `Tháng ${mm}/${yyyy}` }).click();
+    expectIncludes(await table.innerText(), `${String(dd).padStart(2, "0")}/${String(mm).padStart(2, "0")}/${yyyy}`, "có phiên hôm nay");
+    // Lọc 1 mã: tiêu đề mô tả đổi theo mã
+    await page.getByRole("radio", { name: "CTG" }).check({ force: true });
+    await page.getByText("Biên độ lãi/lỗ tạm tính của CTG").waitFor();
+    await page.getByRole("radio", { name: "Năm" }).check({ force: true });
+    await table.getByRole("button", { name: `Năm ${yyyy}` }).waitFor();
   });
 } finally {
   await browser.close();

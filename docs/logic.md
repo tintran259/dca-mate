@@ -32,6 +32,7 @@ Trợ lý cho **một nhà đầu tư cá nhân** mua cổ phiếu Việt Nam th
 | **Thêm mã** `/positions/new` | Desktop 2 cột: trái là lệnh mua đầu tiên + nút Lưu (dính khi cuộn), phải là kế hoạch DCA và chốt lời. Gõ mã thì tự nhận sàn và giá hiện tại |
 | **Chi tiết mã** `/positions/[id]` | Chỉ số vị thế; bậc thang kế hoạch (các nấc xếp theo giá); mô phỏng DCA; sửa kế hoạch; lịch sử lệnh; ghi lệnh mua/bán; luận điểm đầu tư; nhập giá tay |
 | **Cảnh báo** `/alerts` | Tab "Cần xử lý" / "Đã xử lý"; mỗi cảnh báo có giá chạm, việc cần làm, nấc; nút "Đã làm, ghi lệnh" và "Bỏ qua" |
+| **Thống kê** `/stats` | Lời cao nhất, lỗ sâu nhất mỗi phiên (theo giá cao/thấp trong ngày so với giá vốn TB cuối ngày), gộp theo tháng/năm, lọc cả danh mục hoặc từng mã (kể cả mã đã đóng). Biểu đồ biên độ + bảng; bấm tháng/năm trong bảng để xem chi tiết |
 | **Cài đặt** `/settings` | Trạng thái cấu hình, hướng dẫn Telegram và cron-job.org, nút kiểm tra giá ngay |
 | **Đăng nhập** `/login` | |
 
@@ -215,3 +216,11 @@ Theo thứ tự đã làm:
 - Lịch nằm trong bottom sheet thì popover gắn vào sheet (`container`), nếu gắn vào `<body>` sẽ bị che vì sheet ở lớp trên cùng. Sheet trượt bằng thuộc tính `translate` (lúc nghỉ là none) để không cắt popover.
 - Trong popover, `--muted` được đổi thành nền xám nhạt vì shadcn dùng `bg-muted` làm nền, còn app dùng `--muted` làm màu chữ.
 - Mở sheet, menu ☰ thì focus vào chính khung (không phải nút ✕), nên không hiện viền trên nút đóng.
+
+## Thống kê lãi/lỗ (`/stats`)
+
+- Nguồn: nến ngày DNSE (cao, thấp, đóng cửa), cache vài giờ. Phiên hôm nay chưa có nến thì dùng giá hiện tại.
+- Mỗi phiên của 1 mã: số cổ và giá vốn TB lấy theo cuối ngày (đã tính lệnh trong ngày); lãi/lỗ tạm tính = (giá − giá vốn TB) × số cổ, chưa trừ phí và thuế bán. Ngày đã bán hết không tính.
+- Cả danh mục: cộng đỉnh, đáy của từng mã trong phiên, nên là mức cao nhất có thể (các mã không nhất thiết lên đỉnh cùng lúc).
+- Theo tháng/năm: phiên có lãi cao nhất, phiên có lỗ sâu nhất, lãi/lỗ cuối kỳ (phiên cuối), số phiên đóng cửa lời/lỗ. Kỳ chưa từng lời/lỗ thì ô tóm tắt ghi "Chưa lời"/"Không lỗ".
+- Hàm thuần trong [src/lib/pnl-stats.ts](../src/lib/pnl-stats.ts), có unit test.

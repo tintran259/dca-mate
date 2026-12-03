@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import type { Ohlc } from "./pnl-stats";
 import type { DailyClose, IntradayCandle } from "./portfolio";
 
 // Các API công khai không chính thức của công ty chứng khoán: có thể đổi bất cứ lúc nào,
@@ -199,6 +200,37 @@ export async function fetchDailyCloses(symbol: string, fromDate: string): Promis
   // Mốc thời gian của nến là 9:00 giờ VN; cộng 7 tiếng để lấy đúng ngày theo giờ VN
   return t.flatMap((sec, i) =>
     c[i] > 0 ? [{ date: new Date((sec + 7 * 3600) * 1000).toISOString().slice(0, 10), close: Math.round(c[i] * 1000) }] : [],
+  );
+}
+
+/**
+ * Nến ngày (cao, thấp, đóng cửa) từ `fromDate` tới nay, nguồn DNSE, dùng cho trang Thống kê.
+ * Cache vài giờ như giá đóng cửa; lỗi thì ném ra (không cache).
+ */
+export async function fetchDailyOhlc(symbol: string, fromDate: string): Promise<Ohlc[]> {
+  "use cache";
+  cacheLife("hours");
+  if (process.env.MOCK_PRICES) return [];
+  type Body = { t?: number[]; h?: number[]; l?: number[]; c?: number[] };
+  const from = Math.floor(Date.parse(`${fromDate}T00:00:00+07:00`) / 1000) - 86_400;
+  const to = Math.floor(Date.now() / 1000);
+  const res = await fetch(
+    `https://services.entrade.com.vn/chart-api/v2/ohlcs/stock?from=${from}&to=${to}&symbol=${symbol}&resolution=1D`,
+    { headers: HEADERS, signal: AbortSignal.timeout(TIMEOUT_MS) },
+  );
+  if (!res.ok) throw new Error(`DNSE ${res.status}`);
+  const { t = [], h = [], l = [], c = [] } = (await res.json()) as Body;
+  return t.flatMap((sec, i) =>
+    c[i] > 0 && h[i] > 0 && l[i] > 0
+      ? [
+          {
+            date: new Date((sec + 7 * 3600) * 1000).toISOString().slice(0, 10),
+            high: Math.round(h[i] * 1000),
+            low: Math.round(l[i] * 1000),
+            close: Math.round(c[i] * 1000),
+          },
+        ]
+      : [],
   );
 }
 
